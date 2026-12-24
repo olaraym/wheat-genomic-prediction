@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "wheat-genomic-prediction: benchmarking genomic prediction and G×E models on CIMMYT wheat"
 abstract: >-
-  A reproducible benchmark of seven single-environment and four multi-environment genomic prediction models
+  A reproducible benchmark of six single-environment and three multi-environment genomic prediction models
   for grain yield in 599 CIMMYT wheat lines, validated against the published results of Crossa et al. (2010)
   before any new model was fitted. Multi-environment models are compared under CV1 (untested lines) and CV2
   (partly tested lines) on identical folds, with genomic heritabilities and between-environment genetic

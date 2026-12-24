@@ -7,8 +7,9 @@ Laide A. Rasaki · December 2026 · [github.com/Olaraym/wheat-genomic-prediction
 ## Summary
 
 Using 599 CIMMYT wheat lines genotyped at 1,279 DArT markers and phenotyped for grain yield in four
-mega-environments, this project benchmarks seven single-environment prediction models and four
-multi-environment models under two cross-validation designs. Four findings:
+mega-environments, this project benchmarks six single-environment prediction models and three
+multi-environment models under two cross-validation designs, each scored against a single-environment
+GBLUP baseline refitted on the same folds. Four findings:
 
 1. **Markers beat pedigree, but not everywhere.** GBLUP improves on pedigree BLUP by 0.11 and 0.08 in two
    environments and matches it in the other two — exactly where marker-based heritability falls below
@@ -43,7 +44,7 @@ Four hypotheses were written down before any model was fitted ([`docs/PLAN.md`](
 | H4 | Gains are largest between genetically correlated environments | **Supported, descriptively** |
 
 Pre-registering the hypotheses and the decision rule matters here: with four environments, several metrics
-and eleven models, a study that decides what counts as a result after seeing the numbers can find almost
+and nine models, a study that decides what counts as a result after seeing the numbers can find almost
 anything.
 
 ## 2. Data

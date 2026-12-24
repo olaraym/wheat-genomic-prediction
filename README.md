@@ -8,7 +8,9 @@ family does it best, and does modelling genotype × environment (G×E) interacti
 **Why it matters.** Genomic prediction lets breeders rank new lines from DNA alone, before costly multi-environment
 yield trials. Its value depends on how accurate the predictions are and under which conditions.
 
-**Status:** Weeks 1–4 complete (Dec 2026): benchmark reproduced, and six models compared in four environments.
+**Status:** Weeks 1–4 complete (Dec 2026): benchmark reproduced, six single-environment models compared
+across four environments, three multi-environment models tested under CV1 and CV2, and the work written up in
+[docs/REPORT.md](docs/REPORT.md).
 All results reproduced identically on Linux and Windows.
 
 **[Read the full report](docs/REPORT.md)** — question, methods, all results, and what the work does and does
@@ -284,6 +286,8 @@ scripts/03_multi_env_models.R     Step 3: multi-environment models under CV1 and
 scripts/03b_variance_components.R Step 3b: heritability, genetic correlations, convergence
 tests/testthat/                   unit tests (run on every push by GitHub Actions)
 results/                          tables, figures and run logs
+docs/REPORT.md                    the write-up: question, methods, results, limitations
+docs/PLAN.md                      the analysis plan and hypotheses, written before the runs
 ```
 
 ## Author

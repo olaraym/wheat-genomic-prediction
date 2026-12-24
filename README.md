@@ -8,7 +8,7 @@ family does it best, and does modelling genotype × environment (G×E) interacti
 **Why it matters.** Genomic prediction lets breeders rank new lines from DNA alone, before costly multi-environment
 yield trials. Its value depends on how accurate the predictions are and under which conditions.
 
-**Status:** Weeks 1–2 of 4 complete (Nov 2026): benchmark reproduced, and six models compared in four environments.
+**Status:** Weeks 1–4 complete (Dec 2026): benchmark reproduced, and six models compared in four environments.
 All results reproduced identically on Linux and Windows.
 
 **[Read the full report](docs/REPORT.md)** — question, methods, all results, and what the work does and does

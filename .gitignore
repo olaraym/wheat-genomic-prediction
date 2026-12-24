@@ -2,6 +2,8 @@
 .RData
 .Rproj.user/
 *.Rproj
-results/sessionInfo.txt
+# results/sessionInfo.txt is committed on purpose: it records R and package versions
 .env
 results/_mcmc/
+results/03_quick_*
+results/figures/03_quick_*

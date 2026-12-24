@@ -1,11 +1,25 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "wheat-genomic-prediction: benchmarking genomic prediction and G×E models on CIMMYT wheat"
+abstract: >-
+  A reproducible benchmark of seven single-environment and four multi-environment genomic prediction models
+  for grain yield in 599 CIMMYT wheat lines, validated against the published results of Crossa et al. (2010)
+  before any new model was fitted. Multi-environment models are compared under CV1 (untested lines) and CV2
+  (partly tested lines) on identical folds, with genomic heritabilities and between-environment genetic
+  correlations estimated from an unstructured multi-trait model.
 authors:
   - family-names: Rasaki
     given-names: Laide A.
     orcid: "https://orcid.org/0000-0002-5594-6827"
     affiliation: "North Carolina State University"
+keywords:
+  - genomic prediction
+  - genomic selection
+  - plant breeding
+  - genotype-by-environment interaction
+  - wheat
+  - reproducible research
 repository-code: "https://github.com/Olaraym/wheat-genomic-prediction"
 license: MIT
-version: 0.1.0
+version: 1.0.0
+date-released: "2026-12-24"

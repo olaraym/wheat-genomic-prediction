@@ -9,7 +9,10 @@ family does it best, and does modelling genotype × environment (G×E) interacti
 yield trials. Its value depends on how accurate the predictions are and under which conditions.
 
 **Status:** Weeks 1–2 of 4 complete (Nov 2026): benchmark reproduced, and six models compared in four environments.
-All results reproduced identically on Linux and Windows. Weeks 1–3 are complete; Week 4 is the write-up.
+All results reproduced identically on Linux and Windows.
+
+**[Read the full report](docs/REPORT.md)** — question, methods, all results, and what the work does and does
+not show.
 Full plan: [P1 analysis plan](docs/PLAN.md).
 
 **Findings so far**
@@ -170,7 +173,9 @@ Mean over 3 fold sets of 10-fold cross-validation. Best per row in bold.
 | E3 | 0.386 | **0.579** | 0.530 | 0.476 |
 | E4 | 0.453 | 0.511 | **0.516** | 0.390 |
 
-![Multi-environment models](results/figures/03_multi_env.png)
+![Predictive ability by model and scheme](results/figures/03_predictive_ability.png)
+
+![Gain over single-environment GBLUP](results/figures/03_gain_vs_single_env.png)
 
 **H3, borrowing helps partly tested lines more than new lines: supported.** Every joint model gains more under CV2
 than under CV1, by 0.056 to 0.095. The unstructured model illustrates the split: averaged over environments it adds

@@ -32,8 +32,11 @@ model is fitted with BGLR's multi-trait sampler (`Multitrait`), which also suppl
 H4. Step 3 runs 3 fold sets at 6,000 iterations rather than Week 2's 6 at 12,000, because each multi-environment fit
 is far more expensive; Step 3b verifies that predictions are unchanged at longer chains.
 
-**Timeline:** W1 setup + benchmark (done Nov 24) · W2 single-environment models · W3 multi-environment, CV1/CV2 ·
-W4 heritability, report, release.
+**Timeline:** W1 setup + benchmark (done Nov 24) · W2 single-environment models (done) · W3 multi-environment,
+CV1/CV2 (done) · W4 report and release (done Dec 24).
+
+**Outcome against the hypotheses:** H1 partly supported (markers beat pedigree in E1 and E2 only); H2 supported;
+H3 supported; H4 supported descriptively (n = 4). Written up in [REPORT.md](REPORT.md).
 
 **Software note:** models use BGLR and rrBLUP only (rrBLUP's `mixed.solve` fits GBLUP and pedigree BLUP by REML), which
 avoids a dependency on sommer.

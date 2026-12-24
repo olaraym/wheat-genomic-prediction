@@ -26,6 +26,12 @@ model family does it best?
 in the marker PCA, against random splits of equal size). rrBLUP is dropped from the comparison because Week 1 showed
 it gives the same predictions as GBLUP in every fit.
 
+**Added in Week 3:** the single-environment GBLUP baseline is refitted on the Week 3 folds, so multi-environment
+models are compared against it pairwise. CV2 folds are drawn so that no line loses all four records. The unstructured
+model is fitted with BGLR's multi-trait sampler (`Multitrait`), which also supplies the genetic correlation matrix for
+H4. Step 3 runs 3 fold sets at 6,000 iterations rather than Week 2's 6 at 12,000, because each multi-environment fit
+is far more expensive; Step 3b verifies that predictions are unchanged at longer chains.
+
 **Timeline:** W1 setup + benchmark (done Nov 24) · W2 single-environment models · W3 multi-environment, CV1/CV2 ·
 W4 heritability, report, release.
 

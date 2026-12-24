@@ -7,7 +7,7 @@ so a reader can judge the work.
 
 | Tool | Version / model | Used for |
 | --- | --- | --- |
-| Claude (Anthropic) | – | Week 1 and 2 scaffolds: R/functions.R, Step 0–2c scripts, tests, CI workflow |
+| Claude (Anthropic) | – | Week 1–3 scaffolds: R/functions.R, Step 0–3b scripts, tests, CI workflow |
 
 ## Log
 
@@ -15,6 +15,7 @@ so a reader can judge the work.
 | --- | --- | --- | --- |
 | 2026-11-24 | Week 1 scripts | data checks, benchmark reproduction, 6 test groups (17 checks) | _to fill:_ read each script; reran on my laptop; checked the E1-E4 column mapping against the benchmark; checked the MAF finding |
 | 2026-11-25 | Week 2 scripts | six-model comparison (parallel), convergence check, structure check, 17 more tests | _to fill:_ read each script; reran --quick and the full run on my laptop; checked the convergence table and the groups plot |
+| 2026-12-24 | Week 3 scripts | multi-environment models, CV1/CV2 folds, analytic kernels, variance components | _to fill:_ read each script; ran --quick and the full run on my laptop; checked the kernel tests and the convergence table |
 
 ## Rules I follow
 

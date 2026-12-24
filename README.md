@@ -9,8 +9,8 @@ family does it best, and does modelling genotype × environment (G×E) interacti
 yield trials. Its value depends on how accurate the predictions are and under which conditions.
 
 **Status:** Weeks 1–2 of 4 complete (Nov 2026): benchmark reproduced, and six models compared in four environments.
-All results reproduced identically on Linux and Windows. Next: multi-environment (G×E) models. Full plan:
-[P1 analysis plan](docs/PLAN.md).
+All results reproduced identically on Linux and Windows. Weeks 1–3 are complete; Week 4 is the write-up.
+Full plan: [P1 analysis plan](docs/PLAN.md).
 
 **Findings so far**
 
@@ -119,6 +119,115 @@ Across groups, GBLUP loses 0.19 on average and pedigree BLUP 0.20; pedigree pred
 Random cross-validation therefore describes prediction for lines related to the training set. To predict material
 from a different breeding group, relatives of that group need to be in the training population.
 
+## Week 3 results: multi-environment (G×E) models
+
+Does it help to analyse the four mega-environments together rather than one at a time? That depends on who is being
+predicted, so two cross-validation schemes are used, both on identical folds:
+
+- **CV1** — whole lines are held out, so a test line has no yield record in any environment: a brand-new line.
+- **CV2** — single line × environment records are held out, so a test line keeps records in the other environments
+  and a joint model has something to borrow. Every line keeps at least one record in training.
+
+| Model | What it assumes | Fitted by |
+| --- | --- | --- |
+| Single-environment GBLUP (baseline) | each environment analysed on its own | rrBLUP (REML) |
+| Across-environment GBLUP | one genetic value per line, the same everywhere (G×E ignored) | rrBLUP (REML) |
+| Marker × environment | a shared genetic value plus an environment-specific deviation ([Lopez-Cruz et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4390573)) | BGLR |
+| Unstructured | a separate genetic variance per environment and a genetic correlation for every pair | BGLR multi-trait |
+
+Two scripts:
+
+- `03_multi_env_models.R` — the comparison: 4 models × 2 schemes × 3 fold sets of 10-fold cross-validation, run in
+  parallel, scored per environment against the single-environment baseline on the same folds. Tests **H3** (borrowing
+  helps partly tested lines more than new lines).
+- `03b_variance_components.R` — fits the unstructured model to all 599 lines to estimate genomic heritability and the
+  genetic correlations between environments, checks MCMC convergence, and tests **H4** (gains are largest for
+  environments that are genetically correlated with the others).
+
+The marker × environment model is built from one eigendecomposition of the 599 × 599 marker relationship matrix: the
+main-effect and environment-specific kernels are assembled from it directly, so no 2,396 × 2,396 matrix is ever formed.
+A unit test checks those kernels against the matrices they stand for.
+
+### Predictive ability ([`results/03_multi_env.md`](results/03_multi_env.md))
+
+Mean over 3 fold sets of 10-fold cross-validation. Best per row in bold.
+
+**CV1 — brand-new lines, no record anywhere**
+
+| Environment | Single-env GBLUP | Unstructured | Marker × env | Across-env GBLUP |
+| --- | --- | --- | --- | --- |
+| E1 | 0.530 | **0.542** | 0.503 | 0.051 |
+| E2 | **0.498** | 0.494 | 0.480 | 0.420 |
+| E3 | 0.394 | 0.398 | **0.407** | 0.382 |
+| E4 | 0.453 | **0.455** | 0.432 | 0.328 |
+
+**CV2 — partly tested lines, records kept in the other environments**
+
+| Environment | Single-env GBLUP | Unstructured | Marker × env | Across-env GBLUP |
+| --- | --- | --- | --- | --- |
+| E1 | 0.526 | **0.533** | 0.463 | −0.022 |
+| E2 | 0.495 | **0.629** | 0.623 | 0.545 |
+| E3 | 0.386 | **0.579** | 0.530 | 0.476 |
+| E4 | 0.453 | 0.511 | **0.516** | 0.390 |
+
+![Multi-environment models](results/figures/03_multi_env.png)
+
+**H3, borrowing helps partly tested lines more than new lines: supported.** Every joint model gains more under CV2
+than under CV1, by 0.056 to 0.095. The unstructured model illustrates the split: averaged over environments it adds
+0.004 under CV1 and 0.098 under CV2. For a line with no record anywhere, the markers are the only information
+available and a joint model has nothing extra to borrow; once a line has been measured in one environment, a genetic
+correlation carries that measurement to the others. **The practical reading: fit a multi-environment model to
+fill gaps in a partly tested trial, not to rank material that has never been grown.**
+
+Under CV2 the unstructured model is close to what the markers could in principle reach — 0.629 in E2 against a
+heritability ceiling of 0.684, and 0.579 in E3 against 0.664.
+
+### Variance components ([`results/03b_variance_components.md`](results/03b_variance_components.md))
+
+| Environment | Genomic heritability | Ceiling on predictive ability |
+| --- | --- | --- |
+| E1 | 0.516 | 0.718 |
+| E2 | 0.468 | 0.684 |
+| E3 | 0.441 | 0.664 |
+| E4 | 0.454 | 0.674 |
+
+Genetic correlations between environments:
+
+| | E1 | E2 | E3 | E4 |
+| --- | --- | --- | --- | --- |
+| **E1** | 1 | −0.219 | −0.226 | −0.399 |
+| **E2** | −0.219 | 1 | 0.822 | 0.517 |
+| **E3** | −0.226 | 0.822 | 1 | 0.570 |
+| **E4** | −0.399 | 0.517 | 0.570 | 1 |
+
+![Genetic correlations](results/figures/03b_genetic_correlations.png)
+
+**E1 runs against the other three.** E2, E3 and E4 are positively correlated (0.52 to 0.82), so a line that yields
+well in one tends to yield well in the others. E1 is negatively correlated with all three: the lines that do well
+there are, on average, not the lines that do well elsewhere. This is the strongest form of G×E — rank reversal
+between environments, not just a change of scale.
+
+That single fact explains the worst result in the table. Across-environment GBLUP assigns each line one genetic
+value used in every environment. Where that assumption is roughly true it costs little; in E1 it is false in the
+most damaging way, and predictive ability collapses to 0.05 under CV1 and −0.02 under CV2 — the model ranks E1
+lines slightly worse than chance. The two models that allow environment-specific genetic effects keep E1 intact.
+
+**H4, gains are largest for environments genetically correlated with the others: supported, descriptively.** Across
+the four environments, the CV2 gain and the environment's mean genetic correlation with the others correlate at
+r = 0.99. The ordering also holds among the three positively correlated environments on their own
+(E3 > E2 > E4 on both measures). With only four environments this is a description of the pattern, not a
+statistical test, and E1 anchors much of it.
+
+**MCMC convergence.** All reported chains pass (effective sample size ≥ 100). The covariance parameters mix more
+slowly than the predictions, so the reported estimates come from an 18,000-iteration run; at the 6,000 iterations
+used for cross-validation the smallest effective sample size is 100, clearing the threshold with no margin to
+spare. The two settings agree on the genetic correlations to within 0.015 and their fitted values correlate at
+0.9996, and two 6,000-iteration runs with different seeds agree to within 0.013.
+
+**Run time.** The full comparison is 240 model fits and took 74 minutes on 10 cores (Windows laptop); Step 3b took
+a further 13 minutes. `03_multi_env_models.R --quick` runs a single fold set at reduced iterations in about
+12 minutes and projects the full time before you commit to it.
+
 ## Reproduce (Windows, macOS or Linux)
 
 1. Install R 4.4 or later from [CRAN](https://cloud.r-project.org).
@@ -126,7 +235,7 @@ from a different breeding group, relatives of that group need to be in the train
 
 ```bash
 Rscript install_packages.R                                   # one time
-Rscript -e "testthat::test_dir('tests/testthat')"            # 34 checks
+Rscript -e "testthat::test_dir('tests/testthat')"            # 56 checks
 Rscript run_all.R                                            # all steps
 ```
 
@@ -137,6 +246,15 @@ Rscript scripts/02_single_env_models.R --quick               # 1 fold set, short
 Rscript scripts/02b_convergence.R                            # MCMC check, a few minutes
 Rscript scripts/02_single_env_models.R                       # full comparison (uses all cores but one, max 10)
 Rscript scripts/02c_structure_cv.R                           # under a minute
+```
+
+Week 3 is the other long step (74 minutes on 10 cores). Time it the same way:
+
+```bash
+Rscript scripts/03_multi_env_models.R --quick                # 1 fold set, short chains; projects the full run
+Rscript scripts/03b_variance_components.R                    # variance components and convergence, a few minutes
+Rscript scripts/03_multi_env_models.R                        # full run: 4 models x 2 schemes x 3 fold sets
+Rscript scripts/03b_variance_components.R                    # again, to pick up the H4 test
 ```
 
 On Windows, if `Rscript` is not recognized, use its full path, e.g.
@@ -151,6 +269,8 @@ scripts/01_reproduce_benchmark.R  Step 1: Crossa et al. (2010) reproduction
 scripts/02_single_env_models.R    Step 2: six-model comparison (parallel; --quick for a timing trial)
 scripts/02b_convergence.R         Step 2b: MCMC convergence check
 scripts/02c_structure_cv.R        Step 2c: prediction across genetic groups
+scripts/03_multi_env_models.R     Step 3: multi-environment models under CV1 and CV2
+scripts/03b_variance_components.R Step 3b: heritability, genetic correlations, convergence
 tests/testthat/                   unit tests (run on every push by GitHub Actions)
 results/                          tables, figures and run logs
 ```

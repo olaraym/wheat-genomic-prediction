@@ -1,0 +1,6 @@
+"model","iterations","chain","samples","min_ess","median_ess","pass"
+"unstructured",6000,"Omega_1",1000,100.293218286529,160.114968521411,"PASS"
+"unstructured",6000,"R",1000,230.640973766552,427.436559424028,"PASS"
+"unstructured",18000,"Omega_1",3000,364.00301991172,488.352580247527,"PASS"
+"unstructured",18000,"R",3000,865.921394685013,1195.30137615105,"PASS"
+"m_x_e",6000,"varE",1000,412.874177889807,412.874177889807,"PASS"

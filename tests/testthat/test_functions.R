@@ -95,3 +95,105 @@ test_that("command-line flags are parsed", {
   expect_equal(get_flag(a, "iter", 12000), 600)
   expect_equal(get_flag(a, "workers", 4), 4)
 })
+
+# ---------------------------------------------------------------- Week 3 helpers
+small_K <- function(n = 25, p = 60, seed = 5) {
+  set.seed(seed)
+  make_G(matrix(rbinom(n * p, 1, 0.45), n, p))
+}
+
+test_that("g_evd keeps the positive eigenvalues and can rebuild the matrix", {
+  K <- small_K()
+  e <- g_evd(K)
+  expect_equal(e$rank, qr(K)$rank)
+  expect_equal(e$variance_kept, 1)
+  expect_equal(e$vectors %*% diag(e$values) %*% t(e$vectors), K, tolerance = 1e-10)
+  expect_lt(g_evd(K, rank = 5)$variance_kept, 1)
+  expect_equal(g_evd(K, rank = 5)$rank, 5)
+})
+
+test_that("the main-effect kernel equals an all-ones matrix (x) K", {
+  K <- small_K(); nE <- 4
+  m <- evd_main(g_evd(K), nE)
+  expect_equal(m$V %*% diag(m$d) %*% t(m$V), kronecker(matrix(1, nE, nE), K), tolerance = 1e-10)
+  expect_equal(crossprod(m$V), diag(ncol(m$V)), tolerance = 1e-10)   # orthonormal
+})
+
+test_that("an environment-specific kernel is K inside its own environment and zero elsewhere", {
+  K <- small_K(); nE <- 4; e <- 2
+  m <- evd_env(g_evd(K), nE, e)
+  expect_equal(m$V %*% diag(m$d) %*% t(m$V),
+               kronecker(diag(as.numeric(seq_len(nE) == e)), K), tolerance = 1e-10)
+  expect_equal(crossprod(m$V), diag(ncol(m$V)), tolerance = 1e-10)
+})
+
+test_that("CV1 holds out whole lines", {
+  f <- make_cv1_folds(50, 4, k = 5, seed = 2)
+  expect_equal(dim(f), c(50L, 4L))
+  expect_true(all(apply(f, 1, function(r) length(unique(r)) == 1)))   # a line is in one fold only
+  expect_setequal(unique(as.vector(f)), 1:5)
+})
+
+test_that("CV2 holds out single records and never strands a line", {
+  f <- make_cv2_folds(200, 4, k = 10, seed = 3)
+  expect_equal(dim(f), c(200L, 4L))
+  expect_true(all(apply(f, 1, function(r) length(unique(r)) > 1)))    # every line keeps a record
+  expect_lte(diff(range(table(f))), 3)                                # roughly balanced
+  expect_identical(f, make_cv2_folds(200, 4, k = 10, seed = 3))       # reproducible
+})
+
+test_that("every cell is predicted exactly once, from a model that never saw it", {
+  set.seed(6)
+  Y <- matrix(rnorm(40 * 3), 40, 3, dimnames = list(NULL, c("E1", "E2", "E3")))
+  folds <- make_cv2_folds(40, 3, k = 4, seed = 1)
+  seen <- matrix(0, 40, 3)
+  pred <- predict_cv_matrix(Y, folds, function(Ytrain) {
+    seen <<- seen + is.na(Ytrain)
+    matrix(colMeans(Ytrain, na.rm = TRUE), nrow(Ytrain), ncol(Ytrain), byrow = TRUE)
+  })
+  expect_false(anyNA(pred))
+  expect_true(all(seen == 1))
+})
+
+test_that("across-environment GBLUP predicts lines held out everywhere", {
+  d <- load_wheat()
+  Y <- d$Y[1:150, ]
+  K <- make_G(d$X[1:150, ])
+  Ytrain <- Y
+  Ytrain[1:25, ] <- NA
+  pred <- fit_across_env(Ytrain, K)
+  expect_equal(dim(pred), dim(Y))
+  expect_false(anyNA(pred))
+  # one genetic value per line: after removing the environment means, a line's row is flat
+  centred <- sweep(pred, 2, colMeans(pred), "-")
+  expect_equal(unname(apply(centred, 1, sd)), rep(0, nrow(Y)), tolerance = 1e-8)
+})
+
+test_that("markdown tables print counts without decimals", {
+  out <- md_table(data.frame(n = c(2400L, 160L), r = c(0.5, 0.25)))
+  expect_true(any(grepl("| 2400 | 0.500 |", out, fixed = TRUE)))
+})
+
+test_that("BGLR chains are written where the script looks for them", {
+  # Windows drops a trailing path separator, so the chain prefix must be a file-name stem.
+  set.seed(8)
+  Y <- matrix(rnorm(60 * 2), 60, 2, dimnames = list(NULL, c("E1", "E2")))
+  evd <- g_evd(make_G(matrix(rbinom(60 * 120, 1, 0.45), 60, 120)))
+  prefix <- file.path(tempdir(), "chaintest_")
+  on.exit(clean_chain_files(prefix), add = TRUE)
+  invisible(fit_mxe(Y, evd, nIter = 200, burnIn = 50, saveAt = prefix))
+  expect_true(file.exists(paste0(prefix, "varE.dat")))
+  clean_chain_files(prefix)
+  expect_false(file.exists(paste0(prefix, "varE.dat")))
+})
+
+test_that("mix_note reports the effective sample sizes it was given", {
+  mk <- function(short, long) data.frame(
+    model = c("unstructured", "unstructured"), iterations = c(6000L, 18000L),
+    min_ess = c(short, long))
+  expect_match(mix_note(mk(42, 364), 6000, 18000), "is 42, below the threshold")
+  ok <- mix_note(mk(100.3, 364), 6000, 18000)
+  expect_match(ok, "is 100, which clears the threshold")
+  expect_false(grepl("below", ok))
+  expect_match(mix_note(mk(NA, NA), 6000, 18000), "mix more slowly")
+})

@@ -59,11 +59,11 @@ The `wheat` dataset distributed with the R package **BGLR**, as analysed by Cros
 
 Two properties of this dataset shape every interpretation below. The phenotypes arrive **already
 standardized within environment**, so nothing here speaks to differences in mean yield or in genetic
-variance on the original scale — only to correlation structure. And the packaged data label the
-environments 1–4 **without an agronomic description**. Crossa et al. describe them as mega-environments of
-CIMMYT's global wheat programme; which sowing dates, water regimes or locations distinguish E1 from the
-rest is not recoverable from the data as distributed. That gap is the main obstacle to interpreting this
-project's most striking result (§5.2), and I have not tried to fill it by inference.
+variance on the original scale — only to correlation structure. And while the package documents the four
+columns as agroclimatic mega-environments of CIMMYT's Global Wheat Breeding Program, **it does not say
+which region each column is**. Which sowing dates, water regimes or locations distinguish E1 from the rest
+is therefore not recoverable from the data as distributed. That gap is the main obstacle to interpreting
+this project's most striking result (§5.2), and I have not tried to fill it by inference.
 
 Data checks are in [`results/00_data_checks.md`](../results/00_data_checks.md). The marker-based and
 pedigree-based relationship matrices correlate, but not tightly, and the marker PCA shows two groups
@@ -256,9 +256,10 @@ correlation. This is a description of a pattern consistent with theory, not a st
   with true genetic values. §5.1 gives the heritability-derived ceilings for this reason.
 - **Standardized phenotypes.** Yields are standardized within environment in the distributed data, so
   nothing here addresses mean performance or genetic variance on the original scale.
-- **The cause of E1's behaviour is unidentified.** The data as distributed carry no agronomic description
-  of the environments, so the rank reversal is established but unexplained. Testing whether it reflects
-  drought, heat, disease pressure or sowing date would need the original trial metadata.
+- **The cause of E1's behaviour is unidentified.** The package documents the columns as four agroclimatic
+  mega-environments but does not map them to regions, so the rank reversal is established but unexplained.
+  Testing whether it reflects drought, heat, disease pressure or sowing date would need CIMMYT's trial
+  metadata.
 - **H4 rests on four points.** A correlation computed on four environments cannot carry much weight,
   whatever its value.
 - **Random cross-validation overstates prospective performance.** §4 quantifies this: predicting across

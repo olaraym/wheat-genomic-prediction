@@ -7,3 +7,5 @@
 results/_mcmc/
 results/03_quick_*
 results/figures/03_quick_*
+results/02_predictions.csv.gz
+results/03_predictions.csv.gz

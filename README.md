@@ -37,6 +37,12 @@ CIMMYT historical bread wheat lines, shipped with the BGLR R package (`data(whea
 | Pedigree | 599 × 599 additive relationship matrix |
 | Folds | the published 10-fold partition |
 
+**Provenance and reuse.** The data are not redistributed here. `load_wheat()` reads them from the
+[BGLR](https://cran.r-project.org/package=BGLR) package (GPL-3) at run time, so you install BGLR yourself.
+The underlying material comes from CIMMYT's Global Wheat Program and was first analysed by
+[Crossa et al. (2010)](https://doi.org/10.1534/genetics.110.118521); cite that paper, not this repository,
+as the source of the data. The MIT licence covers the code in this repository, not the dataset.
+
 ## Week 1 results
 
 **Data checks** ([`results/00_data_checks.md`](results/00_data_checks.md))
